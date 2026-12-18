@@ -25,4 +25,4 @@ jobs:
           test -n "$SUPABASE_ACCESS_TOKEN" || { echo "::error::Add the SUPABASE_ACCESS_TOKEN repository secret first."; exit 1; }
           ref=$(sed -n "s#.*SUPABASE_URL = 'https://\([a-z0-9]*\)\.supabase\.co'.*#\1#p" site/config.js)
           echo "Project ref: $ref"
-          supabase functions deploy --project-ref "$ref" --use-api
+          supabase functions deploy --remote="$ref" --use-api --yes
