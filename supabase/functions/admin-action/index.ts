@@ -21,13 +21,18 @@ Deno.serve(async (req) => {
   if (!/^TKT\d{4,}$/.test(ticketNo)) return json({ error: "Invalid ticket number." }, 400);
 
   try {
-    const { data: current } = await db.from("registrations").select("payment_status, ticket_status").eq("ticket_no", ticketNo).maybeSingle();
+    const { data: current } = await db.from("registrations").select("payment_status, ticket_status, reviewed_at").eq("ticket_no", ticketNo).maybeSingle();
     if (!current) return json({ error: "No ticket found. Please check the ticket number." }, 404);
 
     const now = new Date().toISOString();
     if (action === "verify" || action === "reject") {
-      if (current.payment_status === "Verified") return json({ error: "This ticket has already been verified." }, 409);
       if (current.payment_status === "Rejected") return json({ error: "This ticket's payment was already rejected." }, 409);
+      // Auto-confirmed tickets (Verified, never reviewed) can still be rejected; nothing else changes a verified ticket.
+      const autoConfirmed = current.payment_status === "Verified" && !current.reviewed_at && current.ticket_status !== "Cancelled";
+      if (current.payment_status === "Verified" && !(action === "reject" && autoConfirmed)) {
+        return json({ error: "This ticket has already been verified." }, 409);
+      }
+      const fromStatus = current.payment_status;
 
       let patch: Record<string, unknown>;
       if (action === "verify") {
@@ -39,7 +44,7 @@ Deno.serve(async (req) => {
       }
       // The status condition makes this safe if two admins click at the same time.
       const { data: reg, error } = await db.from("registrations").update(patch)
-        .eq("ticket_no", ticketNo).eq("payment_status", "Pending Verification")
+        .eq("ticket_no", ticketNo).eq("payment_status", fromStatus)
         .select(REG_SELECT).maybeSingle();
       if (error) throw error;
       if (!reg) return json({ error: "This ticket was just updated by someone else. Search again." }, 409);

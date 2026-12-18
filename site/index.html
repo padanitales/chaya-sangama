@@ -170,15 +170,15 @@
   </div>
 
   <div class="wrap done" id="successWrap" hidden>
-    <h2>You're registered</h2>
-    <p class="lead">Keep your ticket number safe. We'll confirm your seat once the payment is verified.</p>
+    <h2>Your ticket is confirmed</h2>
+    <p class="lead">Keep your ticket number safe and show it at the entrance.</p>
     <div class="ticket">
       <div class="main">
         <h3 id="sEvent"></h3>
         <div class="note" id="sVenue"></div>
         <dl id="sDetails"></dl>
       </div>
-      <div class="stub"><span class="adm1">Admit · Ticket number</span><strong id="sTk"></strong><span class="pill st-pending" style="justify-self:center">Pending verification</span></div>
+      <div class="stub"><span class="adm1">Admit · Ticket number</span><strong id="sTk"></strong><span class="pill st-ok" style="justify-self:center">Confirmed</span></div>
     </div>
     <p class="note" style="text-align:center;margin-top:18px" id="sMail"></p>
     <div style="text-align:center;margin-top:16px"><button class="btn white" id="again" type="button">Register another booking</button></div>
@@ -276,6 +276,6 @@
 
 <div class="toast" id="toast" role="status"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script type="module" src="js/register.js?v=2"></script>
+<script type="module" src="js/register.js?v=3"></script>
 </body>
 </html>

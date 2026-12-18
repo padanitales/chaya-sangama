@@ -91,6 +91,9 @@ Deno.serve(async (req) => {
       upi_number: "", upi_name: "", // no longer asked on the form; the screenshot is the proof of payment
       paid_from_other: paidFromOther, alt_payment_number: paidFromOther ? altNumber : null,
       screenshot_path: path,
+      // Tickets are confirmed at booking. Admins can still reject a bad screenshot later
+      // (reviewed_at stays empty until an admin acts, which marks it as auto-confirmed).
+      payment_status: "Verified", ticket_status: "Confirmed",
     }).select(REG_SELECT).single();
 
     if (insErr) {

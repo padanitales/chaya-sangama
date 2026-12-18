@@ -153,7 +153,8 @@ async function doSearch() {
     const { data: r, error } = await sb.from('registrations').select('*').eq('ticket_no', tk).maybeSingle();
     if (error) throw error;
     if (!r) return vMsg('bad', 'No ticket found. Please check the ticket number.');
-    if (r.payment_status === 'Verified') vMsg('ok', 'This ticket has already been verified.');
+    if (r.payment_status === 'Verified' && !r.reviewed_at && r.ticket_status !== 'Cancelled') vMsg('ok', 'Confirmed automatically at booking. Check the screenshot; reject it if the payment is missing.');
+    else if (r.payment_status === 'Verified') vMsg('ok', 'This ticket has already been verified.');
     else if (r.payment_status === 'Rejected') vMsg('bad', 'This ticket\u2019s payment was rejected.');
     paintTicket(r);
   } catch (e) { console.error(e); vMsg('bad', 'Could not search. Check your connection and try again.'); }
@@ -170,7 +171,9 @@ async function paintTicket(r) {
     `<dt>Payment status</dt><dd>${pill(r.payment_status, PAY_CLASS)}</dd><dt>Ticket status</dt><dd>${pill(r.ticket_status, TICKET_CLASS)}</dd>` +
     (r.rejection_reason ? `<dt>Rejection reason</dt><dd>${esc(r.rejection_reason)}</dd>` : '') +
     (r.reviewed_at ? `<dt>Reviewed</dt><dd>${esc(fmtIST(r.reviewed_at))}</dd>` : '');
-  $('vActs').hidden = r.payment_status !== 'Pending Verification';
+  const auto = r.payment_status === 'Verified' && !r.reviewed_at && r.ticket_status !== 'Cancelled';
+  $('vActs').hidden = !(r.payment_status === 'Pending Verification' || auto);
+  $('vOk').hidden = auto; // auto-confirmed tickets need no Verify, only a possible Reject
   $('vCancelRow').hidden = r.payment_status !== 'Verified' || r.ticket_status === 'Cancelled';
   $('vRes').hidden = false;
   const box = $('vShot'); box.className = 'loading'; box.innerHTML = '<span class="spin"></span>';

@@ -107,9 +107,9 @@ Name: {{name}}
 Email: {{email}}
 Slot: {{slot}}
 Number of Tickets: {{tickets}}
-Payment Status: Pending Verification
+Ticket Status: Confirmed ✅
 
-Please keep your ticket number safe for future reference.
+Please keep your ticket number safe and show it at the entrance.
 
 We look forward to seeing you!
 
