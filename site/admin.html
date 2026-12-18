@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin · Chaya Sangama tickets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="adm">
+
+<div id="boot" class="loading" style="min-height:100vh"><span class="spin"></span>Loading…</div>
+
+<!-- Login -->
+<section id="loginView" hidden>
+  <div class="login">
+    <div class="art"><img src="poster.webp" alt=""><p>Box<br>office</p></div>
+    <div class="side">
+      <form id="loginForm" novalidate>
+        <a class="brand" href="./">Padani <b>Tales</b></a>
+        <h1>Admin sign in</h1>
+        <p class="note" style="margin:0">Only organisers can view registrations and verify payments.</p>
+        <label class="f">Email<input class="inp" id="lUser" type="email" autocomplete="username" required></label>
+        <label class="f">Password<input class="inp" id="lPass" type="password" autocomplete="current-password" required></label>
+        <span class="formErr" id="lErr" role="alert"></span>
+        <button class="btn red" type="submit" id="lBtn"><span class="spin"></span><span class="lbl">Sign in</span></button>
+        <a href="./" class="note">← Back to registration</a>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- Admin shell -->
+<section id="appView" hidden>
+  <div class="shell">
+    <nav class="side-nav" aria-label="Admin">
+      <a class="brand" href="#dashboard">Padani <b>Tales</b></a>
+      <a href="#dashboard" data-nav="dashboard">Dashboard</a>
+      <a href="#verify" data-nav="verify">Verify ticket</a>
+      <a href="#emails" data-nav="emails">Email log</a>
+      <a href="#slots" data-nav="slots">Slots</a>
+      <a href="#templates" data-nav="templates">Email templates</a>
+      <a href="#payment" data-nav="payment">UPI and event</a>
+      <span class="sp"></span>
+      <span class="who" id="who"></span>
+      <a href="./" target="_blank" rel="noopener">Registration page</a>
+      <button type="button" id="logout">Log out</button>
+    </nav>
+    <main class="amain">
+
+      <!-- Dashboard -->
+      <div class="pane" id="p-dashboard" style="display:grid;gap:22px">
+        <div class="head">
+          <div><h1>Dashboard</h1><p class="note" style="margin:6px 0 0" id="dashSub"></p></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn ghost light" id="refresh" type="button"><span class="spin"></span><span class="lbl">Refresh</span></button>
+            <button class="btn red" id="xlsBtn" type="button"><span class="spin"></span><span class="lbl">Download Excel</span></button>
+          </div>
+        </div>
+        <div class="cards" id="cards"></div>
+        <div class="filters">
+          <input class="inp" id="fq" type="search" placeholder="Search ticket number, name, email or mobile" aria-label="Search by ticket number, name, email or mobile">
+          <select class="inp" id="fslot" aria-label="Filter by slot"></select>
+          <select class="inp" id="fpay" aria-label="Filter by payment status">
+            <option value="">All payment statuses</option><option>Pending Verification</option><option>Verified</option><option>Rejected</option>
+          </select>
+        </div>
+        <div class="tbl">
+          <table class="stack" id="regTable">
+            <thead><tr><th>Ticket</th><th>Name</th><th>Email</th><th>Mobile</th><th>Slot</th><th>Tickets</th><th>Payment</th><th>Ticket status</th><th>Actions</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <div class="empty" id="noRows" hidden></div>
+        </div>
+        <p class="note" style="margin:0" id="countNote"></p>
+      </div>
+
+      <!-- Verify -->
+      <div class="pane" id="p-verify" style="display:grid;gap:20px">
+        <div><h1>Verify ticket</h1><p class="note" style="margin:6px 0 0">Enter a ticket number to check the payment screenshot and confirm or reject it.</p></div>
+        <form class="search" id="vForm">
+          <input class="inp" id="vTk" placeholder="TKT0001" aria-label="Ticket number" autocomplete="off">
+          <button class="btn dark" type="submit" id="vBtn"><span class="spin"></span><span class="lbl">Search</span></button>
+        </form>
+        <div id="vMsg" role="status"></div>
+        <div id="vRes" hidden>
+          <div class="vres">
+            <div class="card">
+              <h3 id="vTitle"></h3>
+              <dl id="vDl"></dl>
+              <div class="acts" id="vActs">
+                <button class="btn green" id="vOk" type="button"><span class="spin"></span><span class="lbl">Verify payment</span></button>
+                <button class="btn red" id="vNo" type="button">Reject payment</button>
+              </div>
+              <div class="acts" id="vCancelRow" hidden>
+                <button class="btn ghost light" id="vCancel" type="button" style="color:var(--bad)"><span class="spin"></span><span class="lbl">Cancel ticket</span></button>
+              </div>
+            </div>
+            <div class="card shot"><h3>Payment screenshot</h3><div id="vShot" class="loading"><span class="spin"></span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Emails -->
+      <div class="pane" id="p-emails" style="display:grid;gap:18px">
+        <div class="head">
+          <div><h1>Email log</h1><p class="note" style="margin:6px 0 0">The latest 300 emails. Reminders are checked every 5 minutes and sent 24 hours and 1 hour before each slot (IST).</p></div>
+          <button class="btn ghost light" id="mRefresh" type="button"><span class="spin"></span><span class="lbl">Refresh</span></button>
+        </div>
+        <div id="mails" style="display:grid;gap:10px"></div>
+      </div>
+
+      <!-- Slots -->
+      <div class="pane" id="p-slots" style="display:grid;gap:18px;max-width:900px">
+        <div><h1>Slots</h1><p class="note" style="margin:6px 0 0">Times are in India time (IST). Cancelling a slot stops its reminder emails and hides it from the registration form.</p></div>
+        <form class="card" id="slotForm">
+          <h3>Add a slot</h3>
+          <div class="row3">
+            <label class="f">Title<input class="inp" id="slTitle" required placeholder="Chaya Sangama screening"></label>
+            <label class="f">Date<input class="inp" id="slDate" type="date" required></label>
+            <label class="f">Start time (IST)<input class="inp" id="slTime" type="time" required></label>
+            <button class="btn red" type="submit" id="slBtn"><span class="spin"></span><span class="lbl">Add</span></button>
+          </div>
+          <span class="formErr" id="slErr"></span>
+        </form>
+        <div class="card" id="slotList"></div>
+      </div>
+
+      <!-- Templates -->
+      <div class="pane" id="p-templates" style="display:grid;gap:18px;max-width:900px">
+        <div><h1>Email templates</h1><p class="note" style="margin:6px 0 0">Edit the subject and text of each automatic email. These placeholders are filled in for each customer:</p>
+          <div class="ph" style="margin-top:10px"><code>{{name}}</code><code>{{ticket_number}}</code><code>{{email}}</code><code>{{slot}}</code><code>{{tickets}}</code><code>{{amount}}</code><code>{{payment_status}}</code><code>{{reason}}</code><code>{{organization}}</code><code>{{venue}}</code><code>{{contact}}</code></div>
+        </div>
+        <div id="tplList" style="display:grid;gap:18px"></div>
+      </div>
+
+      <!-- UPI and event settings -->
+      <div class="pane" id="p-payment" style="display:grid;gap:18px;max-width:720px">
+        <div><h1>UPI and event</h1><p class="note" style="margin:6px 0 0">These details appear on the registration page and in every email.</p></div>
+        <form class="card" id="sForm" style="display:grid;gap:16px">
+          <div class="fields">
+            <label class="f">Organizer UPI ID<input class="inp" id="sUpi" placeholder="name@okaxis"></label>
+            <label class="f">UPI account name<input class="inp" id="sUpiName"></label>
+            <label class="f">Price per ticket (₹)<input class="inp" id="sPrice" type="number" min="0"></label>
+            <label class="f">Max tickets per booking<input class="inp" id="sMax" type="number" min="1" max="50"></label>
+            <label class="f">Organization name<input class="inp" id="sOrg"></label>
+            <label class="f">Event name<input class="inp" id="sEvent"></label>
+            <label class="f full">Venue<input class="inp" id="sVenue"></label>
+            <label class="f full">Contact numbers<input class="inp" id="sContact"></label>
+          </div>
+          <span class="formErr" id="sErr"></span>
+          <button class="btn red" type="submit" id="sBtn" style="justify-self:start"><span class="spin"></span><span class="lbl">Save</span></button>
+        </form>
+        <div class="card" style="display:grid;gap:14px">
+          <h3 style="margin:0">UPI QR image</h3>
+          <p class="note" style="margin:0">Optional. Without an image, the registration page makes a QR code from the UPI ID with the exact amount filled in.</p>
+          <img id="qrPrev" class="qrPrev" alt="Current UPI QR image" hidden>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <label class="btn dark" for="qrFile" tabindex="0" id="qrLbl"><span class="spin"></span><span class="lbl">Upload QR image</span></label>
+            <input type="file" id="qrFile" accept="image/png,image/jpeg,image/webp" hidden>
+            <button class="btn ghost light" type="button" id="qrRemove" hidden>Use generated QR instead</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</section>
+
+<div class="dlg" id="rejDlg" role="dialog" aria-modal="true" aria-labelledby="rejH">
+  <form class="card" id="rejForm" style="display:grid;gap:14px">
+    <h3 id="rejH" style="margin:0">Reject payment</h3>
+    <label class="f">Reason for rejection<textarea class="inp" id="rejReason" rows="3" maxlength="500" placeholder="e.g. Amount paid does not match, screenshot unclear"></textarea></label>
+    <span class="formErr" id="rejErr"></span>
+    <div class="acts" style="margin:0"><button class="btn red" type="submit" id="rejBtn"><span class="spin"></span><span class="lbl">Reject and notify</span></button><button class="btn ghost light" type="button" id="rejCancel">Cancel</button></div>
+  </form>
+</div>
+<div class="dlg" id="cfDlg" role="dialog" aria-modal="true" aria-labelledby="cfH">
+  <div class="card" style="display:grid;gap:14px">
+    <h3 id="cfH" style="margin:0"></h3>
+    <p style="margin:0" id="cfText"></p>
+    <div class="acts" style="margin:0"><button class="btn red" id="cfYes" type="button"></button><button class="btn ghost light" id="cfNo" type="button">Keep it</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/
+.DS_Store
+Thumbs.db
+
+# Private or local-only: never push to the public repo
+photos/
+prototype/
+supabase/cron.local.sql

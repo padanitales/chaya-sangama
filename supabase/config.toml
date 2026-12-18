@@ -1,0 +1,13 @@
+# Used by `supabase functions deploy` (run by the GitHub Action in .github/workflows/functions.yml).
+project_id = "regform"
+
+# JWT checking is done inside the functions themselves, so they work with both
+# the legacy "anon" key and the newer "publishable" keys.
+[functions.register]
+verify_jwt = false
+
+[functions.admin-action]
+verify_jwt = false
+
+[functions.send-reminders]
+verify_jwt = false
