@@ -276,6 +276,21 @@ create policy "email_log: admins read" on public.email_log for select to authent
 drop policy if exists "admins: read own row" on public.admins;
 create policy "admins: read own row" on public.admins for select to authenticated using (user_id = auth.uid());
 
+-- Table privileges. Newer Supabase projects may not grant API roles access to
+-- new tables automatically, so grant exactly what the policies above allow.
+-- RLS still decides which rows each role can see or change.
+grant usage on schema public to anon, authenticated, service_role;
+grant select on public.settings, public.slots to anon, authenticated;
+grant update on public.settings to authenticated;
+grant insert, update on public.slots to authenticated;
+grant select on public.registrations, public.email_templates, public.email_log, public.admins to authenticated;
+grant update on public.email_templates to authenticated;
+-- Edge Functions use the service role, which bypasses RLS but still needs privileges.
+grant all on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;
+grant execute on function public.is_admin() to authenticated, service_role;
+grant execute on function public.claim_email(uuid, text, text) to service_role;
+
 -- ---------------------------------------------------------------------
 -- Storage buckets
 --   payment-screenshots: PRIVATE. Only admins can view (signed URLs).
