@@ -159,7 +159,7 @@ function showSuccess(r) {
   $('sDetails').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
   $('sMail').textContent = r.email_sent === false
     ? 'Your registration is saved. The confirmation email is delayed; please note your ticket number now.'
-    : `A confirmation email has been sent to ${r.email}.`;
+    : `A confirmation email has been sent to ${r.email}. If you don't see it in a minute, check your Spam or Promotions folder and mark it "Not spam".`;
   show('successWrap');
   $('book').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }

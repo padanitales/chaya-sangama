@@ -84,14 +84,38 @@ function fill(tpl: string, vars: Record<string, string>): string {
   return tpl.replace(/\{\{\s*(\w+)\s*\}\}/g, (m, k) => (k in vars ? vars[k] : m));
 }
 
-function htmlEmail(subject: string, text: string, org: string): string {
+/** Public site address, used for the poster image and the link in emails. */
+const SITE_URL = (Deno.env.get("SITE_URL") || "https://padanitales.github.io/chaya-sangama").replace(/\/$/, "");
+const POSTER_CID = "poster@padanitales";
+
+// The poster is attached inline (cid:) so it shows even where remote images are blocked.
+// It is fetched once per function instance and reused.
+let posterBytes: Uint8Array | null | undefined;
+async function poster(): Promise<Uint8Array | null> {
+  if (posterBytes !== undefined) return posterBytes;
+  try {
+    const res = await fetch(`${SITE_URL}/img/poster-email.jpg`);
+    posterBytes = res.ok ? new Uint8Array(await res.arrayBuffer()) : null;
+  } catch {
+    posterBytes = null;
+  }
+  return posterBytes;
+}
+
+function htmlEmail(subject: string, text: string, s: Settings, inlinePoster: boolean): string {
   const body = escapeHtml(text).replace(/\n/g, "<br>");
+  const img = inlinePoster ? `cid:${POSTER_CID}` : `${SITE_URL}/img/poster-email.jpg`;
   return `<!doctype html><html><body style="margin:0;background:#f3efee;font-family:Arial,Helvetica,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3efee;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden">
-<tr><td style="background:#0b0b0c;color:#ffffff;padding:18px 24px;font-size:20px;font-weight:bold">${escapeHtml(org)}</td></tr>
+<tr><td style="background:#0b0b0c;color:#ffffff;padding:18px 24px;font-size:20px;font-weight:bold">${escapeHtml(s.org_name)}</td></tr>
+<tr><td style="background:#0b0b0c;padding:0"><a href="${SITE_URL}/"><img src="${img}" width="560" alt="${escapeHtml(s.event_name)} poster" style="display:block;width:100%;max-width:560px;height:auto;border:0"></a></td></tr>
 <tr><td style="background:#c8141e;color:#ffffff;padding:10px 24px;font-size:15px">${escapeHtml(subject)}</td></tr>
 <tr><td style="padding:24px;color:#141416;font-size:16px;line-height:1.6">${body}</td></tr>
+<tr><td style="padding:16px 24px;background:#f7f5f4;color:#55555a;font-size:13px;line-height:1.5">
+<strong>${escapeHtml(s.event_name)}</strong><br>${escapeHtml(s.venue)}<br>Contact: ${escapeHtml(s.contact)}<br>
+<a href="${SITE_URL}/" style="color:#c8141e">${SITE_URL.replace(/^https?:\/\//, "")}</a><br>
+You are receiving this email because you booked a ticket on our website.</td></tr>
 </table></td></tr></table></body></html>`;
 }
 
@@ -142,12 +166,15 @@ export async function sendTemplated(
     const subject = fill(tpl.subject, vars);
     const text = fill(tpl.body, vars);
     const fromName = Deno.env.get("MAIL_FROM_NAME") || s.org_name;
+    const img = await poster();
     await mailer().sendMail({
       from: { name: fromName, address: env("GMAIL_USER") },
+      replyTo: env("GMAIL_USER"),
       to: reg.email,
       subject,
-      text,
-      html: htmlEmail(subject, text, s.org_name),
+      text: `${text}\n\n--\n${s.event_name}\n${s.venue}\nContact: ${s.contact}\n${SITE_URL}/`,
+      html: htmlEmail(subject, text, s, !!img),
+      attachments: img ? [{ filename: "poster.jpg", content: img, contentType: "image/jpeg", cid: POSTER_CID }] : [],
     });
     await db.from("email_log").update({ status: "sent", subject, updated_at: new Date().toISOString() }).eq("id", logId);
     return "sent";
