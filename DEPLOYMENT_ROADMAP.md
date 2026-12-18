@@ -60,7 +60,7 @@ The full click-by-click instructions are in [README.md](README.md). This page is
 |---|---|---|
 | 4.1 | Create an empty **public** repository named as in 0.2 (no README) | You, or Claude through the GitHub connector with your OK |
 | 4.2 | Push the code: `git push` (Git opens a browser window for you to sign in once) | Claude runs it, you sign in |
-| 4.3 | Repo **Settings → Secrets and variables → Actions**: add `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` | You |
+| 4.3 | Repo **Settings → Secrets and variables → Actions**: add the one secret `SUPABASE_ACCESS_TOKEN` (the rest is read from `site/config.js`) | You |
 | 4.4 | Repo **Settings → Pages → Source: GitHub Actions** | You |
 | 4.5 | **Actions** tab → run **Deploy Supabase functions**, then **Deploy website** | You or Claude |
 | 4.6 | Supabase **Edge Functions → Secrets**: add `ALLOWED_ORIGIN` = `https://<username>.github.io` | You |

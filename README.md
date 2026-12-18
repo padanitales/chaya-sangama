@@ -65,14 +65,7 @@ Gmail allows about 500 emails a day. Each ticket gets up to 4 emails (confirmati
 1. Create a **public** repository on GitHub, for example `regform`. GitHub Pages is free only for public repos. That's safe because no secrets are in the code.
 2. Edit [`site/config.js`](site/config.js) and paste your **Project URL** and **anon / publishable key** from Supabase **Project Settings → API**. These two are meant to be public. Never paste the `service_role` or secret key.
 3. Upload this whole folder to the repository: GitHub web → **Add file → Upload files**, or use `git push`.
-4. In the repository, open **Settings → Secrets and variables → Actions** and add these secrets:
-
-   | Name | Value |
-   |---|---|
-   | `SUPABASE_ACCESS_TOKEN` | from supabase.com → your avatar → **Account → Access Tokens** → Generate |
-   | `SUPABASE_PROJECT_REF` | the Reference ID in **Project Settings → General** |
-   | `SUPABASE_URL` | same as in config.js |
-   | `SUPABASE_ANON_KEY` | same as in config.js |
+4. In the repository, open **Settings → Secrets and variables → Actions** and add one secret: `SUPABASE_ACCESS_TOKEN`. Get it from supabase.com → your avatar → **Account → Access Tokens** → Generate. The workflows read the project URL, project ref and publishable key from `site/config.js`.
 
 ### 5. Turn on the website and functions
 1. Repository **Settings → Pages → Build and deployment → Source: GitHub Actions**.

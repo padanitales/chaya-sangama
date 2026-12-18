@@ -1,7 +1,7 @@
 # Deploys the Supabase Edge Functions whenever they change, so nothing has to be
-# installed on your own computer. Needs two repository secrets:
+# installed on your own computer. Needs one repository secret:
 #   SUPABASE_ACCESS_TOKEN  (supabase.com -> Account -> Access Tokens)
-#   SUPABASE_PROJECT_REF   (Project Settings -> General -> Reference ID)
+# The project ref is read from the public URL in site/config.js.
 name: Deploy Supabase functions
 
 on:
@@ -20,4 +20,9 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: latest
-      - run: supabase functions deploy --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" --use-api
+      - name: Deploy functions
+        run: |
+          test -n "$SUPABASE_ACCESS_TOKEN" || { echo "::error::Add the SUPABASE_ACCESS_TOKEN repository secret first."; exit 1; }
+          ref=$(sed -n "s#.*SUPABASE_URL = 'https://\([a-z0-9]*\)\.supabase\.co'.*#\1#p" site/config.js)
+          echo "Project ref: $ref"
+          supabase functions deploy --project-ref "$ref" --use-api
