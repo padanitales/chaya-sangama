@@ -25,9 +25,29 @@ export function env(name: string): string {
   return v;
 }
 
-/** Service-role client: bypasses RLS. Only ever used on the server. */
+/**
+ * The project's server-side key. Legacy service_role keys are retired in 2027,
+ * so prefer the new secret key: an optional SB_SECRET_KEY secret, then the
+ * SUPABASE_SECRET_KEYS JSON Supabase injects ({"default":"sb_secret_..."}),
+ * then the legacy SUPABASE_SERVICE_ROLE_KEY.
+ */
+function secretKey(): string {
+  const own = Deno.env.get("SB_SECRET_KEY");
+  if (own) return own;
+  const injected = Deno.env.get("SUPABASE_SECRET_KEYS");
+  if (injected) {
+    try {
+      const keys = JSON.parse(injected) as Record<string, string>;
+      const k = keys.default ?? Object.values(keys)[0];
+      if (k) return k;
+    } catch { /* fall through to the legacy key */ }
+  }
+  return env("SUPABASE_SERVICE_ROLE_KEY");
+}
+
+/** Server client: bypasses RLS. Only ever used on the server. */
 export function serviceClient(): SupabaseClient {
-  return createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), {
+  return createClient(env("SUPABASE_URL"), secretKey(), {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
