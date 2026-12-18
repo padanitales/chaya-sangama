@@ -9,7 +9,7 @@ const SOCIAL = [
 document.querySelectorAll('.soc').forEach(n => n.innerHTML = SOCIAL.map(s => `<a href="${s.u}" target="_blank" rel="noopener" aria-label="${s.n}" title="${s.n}">${s.s}</a>`).join(''));
 
 let settings = null, slots = [], shotBlob = null, subKey = null, submitting = false, lastReg = null;
-const MOBILE = /^[6-9]\d{9}$/, UPI_ID = /^[\w.\-]{2,}@[a-zA-Z]{2,}$/;
+const MOBILE = /^[6-9]\d{9}$/;
 const show = id => ['loadingWrap', 'closedWrap', 'regFormWrap', 'successWrap'].forEach(w => $(w).hidden = w !== id);
 const newKey = () => crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
 
@@ -102,7 +102,7 @@ drop.addEventListener('drop', e => takeFile(e.dataTransfer.files[0]));
 drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('screenshot').click(); } });
 $('prevX').addEventListener('click', () => { shotBlob = null; subKey = null; $('prev').hidden = true; });
 
-const FIELDS = ['full_name', 'email', 'mobile', 'slot_id', 'num_tickets', 'upi_number', 'upi_name', 'alt_payment_number', 'screenshot'];
+const FIELDS = ['full_name', 'email', 'mobile', 'slot_id', 'num_tickets', 'alt_payment_number', 'screenshot'];
 function validate() {
   const v = id => $(id).value.trim(), e = {};
   if (v('full_name').length < 2) e.full_name = 'Enter your full name.';
@@ -110,14 +110,12 @@ function validate() {
   if (!MOBILE.test(v('mobile'))) e.mobile = 'Enter a 10-digit Indian mobile number.';
   if (!v('slot_id')) e.slot_id = 'Choose a slot.';
   const q = Number(v('num_tickets')); if (!Number.isInteger(q) || q < 1 || q > settings.max_tickets_per_booking) e.num_tickets = `Choose between 1 and ${settings.max_tickets_per_booking} tickets.`;
-  if (!(MOBILE.test(v('upi_number')) || UPI_ID.test(v('upi_number')))) e.upi_number = 'Enter the 10-digit UPI number or UPI ID.';
-  if (v('upi_name').length < 2) e.upi_name = 'Enter the UPI account name.';
   if ($('altYes').checked && !MOBILE.test(v('alt_payment_number'))) e.alt_payment_number = 'Enter the 10-digit number the payment was made from.';
   if (!shotBlob) e.screenshot = 'Upload the payment screenshot.';
   return e;
 }
 const showErrs = e => FIELDS.forEach(k => setErr(k, e[k]));
-['full_name', 'email', 'mobile', 'num_tickets', 'upi_number', 'upi_name', 'alt_payment_number'].forEach(id => $(id).addEventListener('blur', () => { if ($(id).classList.contains('err')) showErrs(validate()); }));
+['full_name', 'email', 'mobile', 'num_tickets', 'alt_payment_number'].forEach(id => $(id).addEventListener('blur', () => { if ($(id).classList.contains('err')) showErrs(validate()); }));
 ['mobile', 'alt_payment_number'].forEach(id => $(id).addEventListener('input', e => e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10)));
 // Any change after a failed attempt means a new submission.
 $('regForm').addEventListener('input', () => { subKey = null; });
@@ -137,7 +135,7 @@ $('regForm').addEventListener('submit', async e => {
   const fd = new FormData();
   fd.append('submission_key', subKey);
   fd.append('website', $('website').value);
-  ['full_name', 'email', 'mobile', 'slot_id', 'num_tickets', 'upi_number', 'upi_name'].forEach(k => fd.append(k, $(k).value.trim()));
+  ['full_name', 'email', 'mobile', 'slot_id', 'num_tickets'].forEach(k => fd.append(k, $(k).value.trim()));
   fd.append('paid_from_other', $('altYes').checked ? 'Yes' : 'No');
   fd.append('alt_payment_number', $('alt_payment_number').value.trim());
   fd.append('screenshot', shotBlob, 'payment.jpg');

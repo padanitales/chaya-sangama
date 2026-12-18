@@ -124,7 +124,7 @@ $('xlsBtn').addEventListener('click', async () => {
     ws.columns = [
       ['Ticket Number', 'ticket_no', 14], ['Registration Date', 'date', 22], ['Email', 'email', 30], ['Full Name', 'full_name', 24],
       ['Slot', 'slot', 36], ['Mobile Number', 'mobile', 15], ['Number of Tickets', 'num_tickets', 10], ['Amount (₹)', 'amount', 11],
-      ['UPI Number', 'upi_number', 22], ['UPI Account Name', 'upi_name', 22], ['Alternate Payment Number', 'alt', 16],
+      ['Alternate Payment Number', 'alt', 16],
       ['Payment Screenshot URL', 'shot', 44], ['Payment Status', 'payment_status', 20], ['Ticket Status', 'ticket_status', 14], ['Rejection Reason', 'rejection_reason', 30]
     ].map(([header, key, width]) => ({ header, key, width }));
     for (const r of rows) {
@@ -165,7 +165,7 @@ async function paintTicket(r) {
   curTicket = r;
   const s = slotById(r.slot_id);
   $('vTitle').textContent = r.ticket_no;
-  const rows = [['Customer name', r.full_name], ['Email address', r.email], ['Mobile number', r.mobile], ['Selected slot', slotLabel(s) + (s?.is_cancelled ? ' (cancelled)' : '')], ['Number of tickets', r.num_tickets], ['Amount due', '₹' + r.num_tickets * (settings?.price_per_ticket ?? 0)], ['UPI number / ID', r.upi_number], ['UPI account name', r.upi_name], ['Paid from another number', r.paid_from_other ? 'Yes · ' + (r.alt_payment_number || '') : 'No'], ['Registered', fmtIST(r.created_at)]];
+  const rows = [['Customer name', r.full_name], ['Email address', r.email], ['Mobile number', r.mobile], ['Selected slot', slotLabel(s) + (s?.is_cancelled ? ' (cancelled)' : '')], ['Number of tickets', r.num_tickets], ['Amount due', '₹' + r.num_tickets * (settings?.price_per_ticket ?? 0)], ...(r.upi_number ? [['UPI number / ID', r.upi_number], ['UPI account name', r.upi_name]] : []), ['Paid from another number', r.paid_from_other ? 'Yes · ' + (r.alt_payment_number || '') : 'No'], ['Registered', fmtIST(r.created_at)]];
   $('vDl').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('') +
     `<dt>Payment status</dt><dd>${pill(r.payment_status, PAY_CLASS)}</dd><dt>Ticket status</dt><dd>${pill(r.ticket_status, TICKET_CLASS)}</dd>` +
     (r.rejection_reason ? `<dt>Rejection reason</dt><dd>${esc(r.rejection_reason)}</dd>` : '') +

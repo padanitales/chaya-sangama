@@ -5,7 +5,6 @@ import { cors, json, getSettings, REG_SELECT, Registration, sendTemplated, servi
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MOBILE = /^[6-9]\d{9}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const UPI_ID = /^[\w.\-]{2,256}@[a-zA-Z]{2,64}$/;
 const MAX_BYTES = 5 * 1024 * 1024;
 
 function imageType(bytes: Uint8Array): "jpg" | "png" | null {
@@ -46,8 +45,6 @@ Deno.serve(async (req) => {
     const mobile = s("mobile");
     const slotId = s("slot_id");
     const tickets = Number(s("num_tickets"));
-    const upiNumber = s("upi_number");
-    const upiName = s("upi_name");
     const paidFromOther = s("paid_from_other") === "Yes";
     const altNumber = s("alt_payment_number");
 
@@ -58,8 +55,6 @@ Deno.serve(async (req) => {
     if (!Number.isInteger(tickets) || tickets < 1 || tickets > settings.max_tickets_per_booking) {
       fields.num_tickets = `Choose between 1 and ${settings.max_tickets_per_booking} tickets.`;
     }
-    if (!(MOBILE.test(upiNumber) || UPI_ID.test(upiNumber))) fields.upi_number = "Enter the 10-digit UPI number or UPI ID.";
-    if (upiName.length < 2 || upiName.length > 100) fields.upi_name = "Enter the UPI account name.";
     if (paidFromOther && !MOBILE.test(altNumber)) fields.alt_payment_number = "Enter the 10-digit number the payment was made from.";
 
     const file = form.get("screenshot");
@@ -93,7 +88,7 @@ Deno.serve(async (req) => {
     const { data: reg, error: insErr } = await db.from("registrations").insert({
       submission_key: submissionKey,
       email, full_name: fullName, slot_id: slotId, mobile, num_tickets: tickets,
-      upi_number: upiNumber, upi_name: upiName,
+      upi_number: "", upi_name: "", // no longer asked on the form; the screenshot is the proof of payment
       paid_from_other: paidFromOther, alt_payment_number: paidFromOther ? altNumber : null,
       screenshot_path: path,
     }).select(REG_SELECT).single();
